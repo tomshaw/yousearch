@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Video {
+  id           String   @id @default(cuid())
+  youtubeId    String   @unique @db.VarChar(255)
+  title        String   @db.VarChar(500)
+  description  String?  @db.Text
+  channelTitle String   @db.VarChar(255)
+  tags         String?  @db.Text // JSON array stored as text
+  publishedAt  DateTime
+  transcript   String?  @db.LongText
+  thumbnailUrl String?  @db.VarChar(500)
+  duration     String?  @db.VarChar(50) // ISO 8601 duration format
+  viewCount    Int?
+  likeCount    Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // FULLTEXT indexes for efficient keyword search
+  @@fulltext([title, description, transcript])
+  @@fulltext([title])
+  @@fulltext([description])
+  @@fulltext([transcript])
+  @@index([publishedAt])
+  @@index([channelTitle])
+  @@map("videos")
+}
+
+// Optional: Track playlists if you want to organize videos
+model Playlist {
+  id             String   @id @default(cuid())
+  youtubeId      String   @unique @db.VarChar(255)
+  title          String   @db.VarChar(255)
+  description    String?  @db.Text
+  thumbnailUrl   String?  @db.VarChar(500)
+  videoCount     Int      @default(0)
+  lastSyncedAt   DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  videos         PlaylistVideo[]
+
+  @@map("playlists")
+}
+
+// Join table for many-to-many relationship
+model PlaylistVideo {
+  id         String   @id @default(cuid())
+  playlistId String
+  videoId    String
+  position   Int      @default(0)
+  addedAt    DateTime @default(now())
+
+  playlist   Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+
+  @@unique([playlistId, videoId])
+  @@index([videoId])
+  @@map("playlist_videos")
+}
+
+// Track sync history and errors
+model SyncLog {
+  id          String   @id @default(cuid())
+  type        String   @db.VarChar(50) // "playlist", "liked_videos", "watch_later"
+  status      String   @db.VarChar(50) // "success", "error", "partial"
+  videosAdded Int      @default(0)
+  videosUpdated Int    @default(0)
+  errorMessage String? @db.Text
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  @@index([type, startedAt])
+  @@map("sync_logs")
+}
