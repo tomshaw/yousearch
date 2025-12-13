@@ -7,13 +7,13 @@ A powerful Next.js application that syncs your YouTube saved videos (Watch Later
 - **YouTube Integration**: Fetch videos from Watch Later, Liked Videos, or any playlist
 - **Full-Text Search**: Search across video titles, descriptions, and transcripts using MySQL FULLTEXT indexes
 - **Transcript Support**: Optional automatic transcript fetching for enhanced searchability
-- **Modern UI**: Clean, responsive interface built with Next.js 15 and Tailwind CSS
+- **Modern UI**: Clean, responsive interface built with Next.js 16 and Tailwind CSS
 - **Real-time Sync**: One-click synchronization of your YouTube videos
 - **Type-Safe**: Built with TypeScript throughout
 
 ## Tech Stack
 
-- **Frontend**: Next.js 15 (App Router), React, TypeScript, Tailwind CSS
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS
 - **Backend**: Next.js API Routes, Prisma ORM
 - **Database**: MySQL 8.0+
 - **External APIs**: YouTube Data API v3, youtube-transcript
