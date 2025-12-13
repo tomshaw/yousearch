@@ -2,7 +2,6 @@ import type {
   YouTubePlaylistResponse,
   YouTubeVideoResponse,
   YouTubeVideo,
-  TranscriptSegment,
 } from './types'
 
 const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3'
@@ -207,7 +206,7 @@ export async function getVideoTranscript(videoId: string): Promise<string | null
     }
 
     // Combine all transcript segments into full text
-    const fullText = transcript.map((segment: TranscriptSegment) => segment.text).join(' ')
+    const fullText = transcript.map((segment) => segment.text).join(' ')
 
     return fullText
   } catch (error) {
